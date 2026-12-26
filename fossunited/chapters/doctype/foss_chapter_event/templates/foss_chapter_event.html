@@ -8,6 +8,11 @@
 {% from "fossunited/templates/macros/event_card.html" import event_must_attend_tag, event_category_tag %}
 {% from "fossunited/templates/macros/video_embed.html" import video_embed %}
 
+{% macro location_content(location) %}
+  <div class="ev-icon" aria-hidden="true"><i class="ti ti-map-pin"></i></div>
+  <div class="ev-detail-secondary">{{ location or 'Location TBA' }}</div>
+{% endmacro %}
+
 {% macro cfp_block(cfp_status_block, doc) %}
   {% if cfp_status_block.is_published and not cfp_status_block.closing_soon %}
     {% set badge_class = "v3-status--success" %}
@@ -50,17 +55,16 @@
     </div>
 
     <div class="ev-cfp-footer">
-        <div class="ev-cfp-deadline">
-      {% if cfp_status_block.deadline %}
+      <div class="ev-cfp-deadline">
+        {% if cfp_status_block.deadline %}
           <span>Deadline:</span>
           <strong>{{ cfp_status_block.deadline }}</strong>
-      {% endif %}
-        </div>
+        {% endif %}
+      </div>
       <i class="ti ti-arrow-right" aria-hidden="true"></i>
     </div>
   </a>
 {% endmacro %}
-
 
 {% macro event_cover() %}
   <div class="v3-banner-wrap">
@@ -84,39 +88,35 @@
       </div>
     {% endif %}
 
-{% if registration_status in ["accepted", "ticket"] %}
-    <div class="v3-status v3-status--success" role="status" aria-live="polite">
-      <i class="ti ti-discount-check-filled" aria-hidden="true"></i>
-      You've registered for this event
-    </div>
-
+    {% if registration_status in ["accepted", "ticket"] %}
+      <div class="v3-status v3-status--success" role="status" aria-live="polite">
+        <i class="ti ti-discount-check-filled" aria-hidden="true"></i>
+        You've registered for this event
+      </div>
     {% elif registration_status == "pending" %}
-    <div class="v3-status v3-status--warning" role="status" aria-live="polite">
-      <i class="ti ti-clock-filled" aria-hidden="true"></i>
-      You're on the waiting list for this event
-    </div>
-
+      <div class="v3-status v3-status--warning" role="status" aria-live="polite">
+        <i class="ti ti-clock-filled" aria-hidden="true"></i>
+        You're on the waiting list for this event
+      </div>
     {% elif registration_status == "rejected" %}
-    <div class="v3-status v3-status--error" role="status" aria-live="polite">
-      <i class="ti ti-ban" aria-hidden="true"></i>
-      Your registration was not accepted for this event
-    </div>
+      <div class="v3-status v3-status--error" role="status" aria-live="polite">
+        <i class="ti ti-ban" aria-hidden="true"></i>
+        Your registration was not accepted for this event
+      </div>
     {% endif %}
 
     {% if status_live and event_stats.attending > 0 and (not rsvp_status_block.is_published) and not doc.is_paid_event %}
-    <div class="v3-status v3-status--warning" role="status" aria-live="polite">
-      <i class="ti ti-ban" aria-hidden="true"></i>
-      Registration is closed for the event
-    </div>
+      <div class="v3-status v3-status--warning" role="status" aria-live="polite">
+        <i class="ti ti-ban" aria-hidden="true"></i>
+        Registration is closed for the event
+      </div>
     {% endif %}
     {% if status_concluded %}
-    <div class="v3-status v3-status--warning" role="status" aria-live="polite">
-      <i class="ti ti-ban" aria-hidden="true"></i>
-      This event has concluded
-    </div>
+      <div class="v3-status v3-status--warning" role="status" aria-live="polite">
+        <i class="ti ti-ban" aria-hidden="true"></i>
+        This event has concluded
+      </div>
     {% endif %}
-
-
   </div>
 {% endmacro %}
 
@@ -160,7 +160,9 @@
       flex-shrink: 0;
     }
 
-    .ev-icon:hover { opacity: 0.9; }
+    .ev-icon:hover {
+      opacity: 0.9;
+    }
 
     .ev-icon i {
       font-size: 1.5rem;
@@ -277,7 +279,9 @@
       <div class="v3-card ev-main-card">
         <div class="v3-header">
           <div class="show-mobile-only">{{ event_cover() }}</div>
-          <div style="flex: 1; display: flex; flex-direction: column; gap: 1.2rem; justify-content: space-between;">
+          <div
+            style="flex: 1; display: flex; flex-direction: column; gap: 1.2rem; justify-content: space-between;"
+          >
             <!-- Header Info -->
             <div style="display: flex; flex-direction: column;">
               <div style="display: flex; flex-direction: column;">
@@ -319,7 +323,7 @@
                     <time datetime="{{ doc.event_start_date.isoformat() }}">
                       {{ doc.event_start_date.strftime("%-I:%M %p") }}
                     </time>
-                     -
+                    -
                     <time datetime="{{ doc.event_end_date.isoformat() }}">
                       {{ doc.event_end_date.strftime("%-I:%M %p") }}
                     </time>
@@ -328,36 +332,31 @@
               </div>
 
               {% if doc.map_link %}
-              <a
-                href="{{ doc.map_link }}"
-                class="ev-detail-row ev-detail-link"
-                aria-label="View {{ doc.event_location or 'event location' }} on map"
-                title="View {{ doc.event_location or 'event location' }} on map"
-              >
-                {% else %}
-                <div class="ev-detail-row">
-                  {% endif %}
-                  <div class="ev-icon" aria-hidden="true"><i class="ti ti-map-pin"></i></div>
-                  <div class="ev-detail-secondary">{{ doc.event_location or 'Location TBA' }}</div>
-                  {% if doc.map_link %}
-              </a>
+                <a
+                  href="{{ doc.map_link }}"
+                  class="ev-detail-row ev-detail-link"
+                  aria-label="View {{ doc.event_location or 'event location' }} on map"
+                  title="View {{ doc.event_location or 'event location' }} on map"
+                >
+                  {{ location_content(doc.event_location) }}
+                </a>
               {% else %}
-            </div>
-            {% endif %}
+                <div class="ev-detail-row">{{ location_content(doc.event_location) }}</div>
+              {% endif %}
 
               {% if doc.catering and doc.catering != 'None' %}
-              <div class="ev-detail-row">
-                <div
-                  class="ev-icon"
-                  tabindex="0"
-                  data-toggle="tooltip"
-                  data-placement="right"
-                  title="{{ doc.catering }} provided for attendees"
-                >
-                  <i class="ti ti-soup" aria-hidden="true"></i>
+                <div class="ev-detail-row">
+                  <div
+                    class="ev-icon"
+                    tabindex="0"
+                    data-toggle="tooltip"
+                    data-placement="right"
+                    title="{{ doc.catering }} provided for attendees"
+                  >
+                    <i class="ti ti-soup" aria-hidden="true"></i>
+                  </div>
+                  <div class="ev-detail-secondary">{{ doc.catering }}</div>
                 </div>
-                <div class="ev-detail-secondary">{{ doc.catering }}</div>
-              </div>
               {% endif %}
             </div>
 
@@ -366,48 +365,37 @@
             <!--   <div class="ev-detail-secondary">{{ doc.event_bio or '' }}</div> -->
             <!-- </div> -->
             <!-- Buttons -->
-          <div>
+            <div>
               <div class="v3-btn-group" role="group" aria-label="Event actions">
-
-                  {# Primary CTA: registration → schedule fallback #}
-                  {% if status_live %}
-                    {% if doc.is_paid_event %}
+                {# Primary CTA: registration → schedule fallback #}
+                {% if status_live %}
+                  {% if doc.is_paid_event %}
+                    <a
+                      href="/dashboard/buy-tickets?event={{ doc.name }}"
+                      class="v3-btn v3-btn-primary"
+                      aria-label="Buy ticket for {{ doc.event_name }}"
+                    >
+                      Buy Ticket
+                    </a>
+                  {% elif rsvp_status_block.is_published %}
+                    {% if registration_status %}
                       <a
-                        href="/dashboard/buy-tickets?event={{ doc.name }}"
+                        href="/{{ rsvp_status_block.form_route }}"
                         class="v3-btn v3-btn-primary"
-                        aria-label="Buy ticket for {{ doc.event_name }}"
+                        aria-label="Edit your RSVP for this event"
                       >
-                        Buy Ticket
+                        Edit RSVP
                       </a>
-                    {% elif rsvp_status_block.is_published %}
-                      {% if registration_status %}
-                        <a
-                          href="/{{ rsvp_status_block.form_route }}"
-                          class="v3-btn v3-btn-primary"
-                          aria-label="Edit your RSVP for this event"
-                        >
-                          Edit RSVP
-                        </a>
-                      {% else %}
-                        <a
-                          href="/{{ rsvp_status_block.form_route }}"
-                          class="v3-btn v3-btn-primary"
-                          aria-label="Register for {{ doc.event_name }}"
-                        >
-                          Register
-                        </a>
-                      {% endif %}
-                    {% elif schedule_data %}
+                    {% else %}
                       <a
-                        href="/{{ doc.route }}/schedule"
+                        href="/{{ rsvp_status_block.form_route }}"
                         class="v3-btn v3-btn-primary"
-                        aria-label="View event schedule"
+                        aria-label="Register for {{ doc.event_name }}"
                       >
-                        <i class="ti ti-calendar-event" aria-hidden="true"></i>
-                        Schedule
+                        Register
                       </a>
                     {% endif %}
-                  {% elif status_concluded and schedule_data %}
+                  {% elif schedule_data and publish_schedule %}
                     <a
                       href="/{{ doc.route }}/schedule"
                       class="v3-btn v3-btn-primary"
@@ -417,76 +405,89 @@
                       Schedule
                     </a>
                   {% endif %}
+                {% elif status_concluded and schedule_data and publish_schedule %}
+                  <a
+                    href="/{{ doc.route }}/schedule"
+                    class="v3-btn v3-btn-primary"
+                    aria-label="View event schedule"
+                  >
+                    <i class="ti ti-calendar-event" aria-hidden="true"></i>
+                    Schedule
+                  </a>
+                {% endif %}
 
-                  {# Watch recording — shown whenever embed link is set #}
-                  {% if doc.livestream_embed_link %}
-                    <a
-                      href="{{ doc.livestream_embed_link }}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="v3-btn v3-btn-secondary"
-                      aria-label="Watch event recording on YouTube"
-                    >
-                      <i class="ti ti-brand-youtube" style="font-size: 1.1rem;" aria-hidden="true"></i>
-                      <span>Watch</span>
-                    </a>
-                  {% endif %}
+                {# Watch recording — shown whenever embed link is set #}
+                {% if doc.livestream_embed_link %}
+                  <a
+                    href="{{ doc.livestream_embed_link }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="v3-btn v3-btn-secondary"
+                    aria-label="Watch event recording on YouTube"
+                  >
+                    <i
+                      class="ti ti-brand-youtube"
+                      style="font-size: 1.1rem;"
+                      aria-hidden="true"
+                    ></i>
+                    <span>Watch</span>
+                  </a>
+                {% endif %}
 
-                  {# Talk Proposals — show when CFP is active OR proposals already exist #}
-                  {% if cfp_status_block.has_doc or event_stats.proposals > 0 %}
-                    <a
-                      href="{{ all_cfp_link }}"
-                      class="v3-btn v3-btn-secondary"
-                      aria-label="View all talk proposals"
-                    >
-                      TALK PROPOSALS
-                      <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
-                    </a>
-                  {% endif %}
+                {# Talk Proposals — show when CFP is active OR proposals already exist #}
+                {% if cfp_status_block.has_doc or event_stats.proposals > 0 %}
+                  <a
+                    href="{{ all_cfp_link }}"
+                    class="v3-btn v3-btn-secondary"
+                    aria-label="View all talk proposals"
+                  >
+                    TALK PROPOSALS
+                    <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                {% endif %}
 
-                  {% if can_manage_event %}
-                    <a
-                      href="{{ event_dashboard_url }}"
-                      class="v3-btn v3-btn-secondary v3-btn-icon-only"
-                      aria-label="Edit event details"
-                    >
-                      <i class="ti ti-edit" aria-hidden="true"></i>
-                    </a>
-                  {% endif %}
-                </div>
-
+                {% if can_manage_event %}
+                  <a
+                    href="{{ event_dashboard_url }}"
+                    class="v3-btn v3-btn-secondary v3-btn-icon-only"
+                    aria-label="Edit event details"
+                  >
+                    <i class="ti ti-edit" aria-hidden="true"></i>
+                  </a>
+                {% endif %}
               </div>
             </div>
-
-            <!-- Banner -->
-            <div class="show-desktop-only">{{ event_cover() }}</div>
           </div>
+
+          <!-- Banner -->
+          <div class="show-desktop-only">{{ event_cover() }}</div>
         </div>
+      </div>
 
-        <!-- Content Grid -->
-        <div class="v3-grid">
-          <!-- Main Column -->
-          <main class="v3-content-main">
-            <!-- Recording (concluded events with embed link) -->
-            {% if doc.livestream_embed_link %}
-              <section class="v3-card" aria-label="Event Recording">
-                <h2 class="v3-section-title">
-                  <i class="ti ti-brand-youtube" aria-hidden="true"></i>
-                  <span>Recording</span>
-                </h2>
-                {{ video_embed(doc.livestream_embed_link, doc.event_name, youtube_id=livestream_youtube_id) }}
-              </section>
-            {% endif %}
+      <!-- Content Grid -->
+      <div class="v3-grid">
+        <!-- Main Column -->
+        <main class="v3-content-main">
+          <!-- Recording (concluded events with embed link) -->
+          {% if doc.livestream_embed_link %}
+            <section class="v3-card" aria-label="Event Recording">
+              <h2 class="v3-section-title">
+                <i class="ti ti-brand-youtube" aria-hidden="true"></i>
+                <span>Recording</span>
+              </h2>
+              {{ video_embed(doc.livestream_embed_link, doc.event_name, youtube_id=livestream_youtube_id) }}
+            </section>
+          {% endif %}
 
-            <!-- About -->
-            {% if doc.event_description %}
-              <section class="v3-card ev-about-section" aria-labelledby="about-heading">
-                <h2 class="v3-section-title" id="about-heading">
-                  <i class="ti ti-info-square" aria-hidden="true"></i>
-                  <span>About</span>
-                </h2>
+          <!-- About -->
+          {% if doc.event_description %}
+            <section class="v3-card ev-about-section" aria-labelledby="about-heading">
+              <h2 class="v3-section-title" id="about-heading">
+                <i class="ti ti-info-square" aria-hidden="true"></i>
+                <span>About</span>
+              </h2>
 
-                {% if status_live and doc.livestream_link %}
+              {% if status_live and doc.livestream_link %}
                 <a
                   href="{{ doc.livestream_link }}"
                   target="_blank"
@@ -497,187 +498,183 @@
                   <i class="ti ti-video" style="font-size: 1.1rem;" aria-hidden="true"></i>
                   <span>Livestream Link</span>
                 </a>
-                {% endif %}
+              {% endif %}
 
-                <div class="v3-text-primary v3-html-content" style="font-size: 1rem; line-height: 1.5rem;">
-                  {{ doc.event_description }}
-                </div>
-              </section>
-            {% endif %}
+              <div
+                class="v3-text-primary v3-html-content"
+                style="font-size: 1rem; line-height: 1.5rem;"
+              >
+                {{ doc.event_description }}
+              </div>
+            </section>
+          {% endif %}
 
-            <!-- CFP Card (Mobile) -->
-            {% if cfp_status_block.has_doc %}
-              <div class="show-mobile-only">{{ cfp_block(cfp_status_block, doc) }}</div>
-            {% endif %}
+          <!-- CFP Card (Mobile) -->
+          {% if cfp_status_block.has_doc %}
+            <div class="show-mobile-only">{{ cfp_block(cfp_status_block, doc) }}</div>
+          {% endif %}
 
-            <!-- Schedule -->
-            {% if schedule_data %}
-              <section class="ev-agenda-section" aria-labelledby="schedule-heading">
-                <h2 id="schedule-heading" class="sr-only">Event Schedule</h2>
-                {{ agenda_card(schedule_data, doc.route, 10) }}
-              </section>
-            {% endif %}
+          <!-- Schedule -->
+          {% if schedule_data and publish_schedule %}
+            <section class="ev-agenda-section" aria-labelledby="schedule-heading">
+              <h2 id="schedule-heading" class="sr-only">Event Schedule</h2>
+              {{ agenda_card(schedule_data, doc.route, 10) }}
+            </section>
+          {% endif %}
 
-            {% if doc.project_showcase %}
-              <section aria-labelledby="projects-heading">
-                <h2 id="projects-heading" class="sr-only">Project Showcase</h2>
-                {{ projects_card(doc.project_showcase, "Project Showcase", "ti-code") }}
-              </section>
-            {% endif %}
+          {% if doc.project_showcase %}
+            <section aria-labelledby="projects-heading">
+              <h2 id="projects-heading" class="sr-only">Project Showcase</h2>
+              {{ projects_card(doc.project_showcase, "Project Showcase", "ti-code") }}
+            </section>
+          {% endif %}
 
-            <!-- Sponsors -->
-            {% if sponsors_dict or doc.deck_link %}
-              <section class="ev-sponsors-section" aria-labelledby="sponsors-heading">
-                <h2 id="sponsors-heading" class="sr-only">Event Sponsors</h2>
-                {{ sponsor_card(sponsors_dict, doc.deck_link) }}
-              </section>
-            {% endif %}
+          <!-- Sponsors -->
+          {% if sponsors_dict or doc.deck_link %}
+            <section class="ev-sponsors-section" aria-labelledby="sponsors-heading">
+              <h2 id="sponsors-heading" class="sr-only">Event Sponsors</h2>
+              {{ sponsor_card(sponsors_dict, doc.deck_link) }}
+            </section>
+          {% endif %}
 
-            {% if doc.community_partners %}
-              <section aria-labelledby="partners-heading">
-                <h2 id="partners-heading" class="sr-only">Community Partners</h2>
-                {{ projects_card(doc.community_partners, "Community Partners", "ti-users") }}
-              </section>
-            {% endif %}
-          </main>
+          {% if doc.community_partners %}
+            <section aria-labelledby="partners-heading">
+              <h2 id="partners-heading" class="sr-only">Community Partners</h2>
+              {{ projects_card(doc.community_partners, "Community Partners", "ti-users") }}
+            </section>
+          {% endif %}
+        </main>
 
-          <!-- Sidebar -->
-          <div class="v3-content-sidebar" aria-label="Event information sidebar">
-            <!-- CFP Card (Desktop) -->
-            {% if cfp_status_block.has_doc %}
-              <div class="show-desktop-only">{{ cfp_block(cfp_status_block, doc) }}</div>
-            {% endif %}
+        <!-- Sidebar -->
+        <div class="v3-content-sidebar" aria-label="Event information sidebar">
+          <!-- CFP Card (Desktop) -->
+          {% if cfp_status_block.has_doc %}
+            <div class="show-desktop-only">{{ cfp_block(cfp_status_block, doc) }}</div>
+          {% endif %}
 
-            <!-- Speakers -->
-            {% if speakers %}
-              <section class="ev-speakers-section" aria-labelledby="speakers-heading">
-                <h2 id="speakers-heading" class="sr-only">Event Speakers</h2>
-                {{ people_card(speakers, 'speakers') }}
-              </section>
-            {% endif %}
+          <!-- Speakers -->
+          {% if speakers %}
+            <section class="ev-speakers-section" aria-labelledby="speakers-heading">
+              <h2 id="speakers-heading" class="sr-only">Event Speakers</h2>
+              {{ people_card(speakers, 'speakers') }}
+            </section>
+          {% endif %}
 
-            <!-- Volunteers -->
-            {% if volunteers %}
-              <section class="ev-volunteers-section" aria-labelledby="volunteers-heading">
-                <h2 id="volunteers-heading" class="sr-only">Event Volunteers</h2>
-                {{ people_card(volunteers, 'volunteers') }}
-              </section>
-            {% endif %}
+          <!-- Volunteers -->
+          {% if volunteers %}
+            <section class="ev-volunteers-section" aria-labelledby="volunteers-heading">
+              <h2 id="volunteers-heading" class="sr-only">Event Volunteers</h2>
+              {{ people_card(volunteers, 'volunteers') }}
+            </section>
+          {% endif %}
 
-            <!-- Staff -->
-            {% if staff %}
-              <section class="ev-volunteers-section" aria-labelledby="staff-heading">
-                <h2 id="staff-heading" class="sr-only">FOSS United Staff</h2>
-                {{ people_card(staff, 'staff', icon='briefcase') }}
-              </section>
-            {% endif %}
+          <!-- Staff -->
+          {% if staff %}
+            <section class="ev-volunteers-section" aria-labelledby="staff-heading">
+              <h2 id="staff-heading" class="sr-only">FOSS United Staff</h2>
+              {{ people_card(staff, 'staff', icon='briefcase') }}
+            </section>
+          {% endif %}
 
-            <!-- Contact -->
-            <section class="v3-card ev-contact" aria-labelledby="contact-heading">
-              <h2 id="contact-heading" class="sr-only">Contact Information</h2>
-              {% if chapter.email %}
+          <!-- Contact -->
+          <section class="v3-card ev-contact" aria-labelledby="contact-heading">
+            <h2 id="contact-heading" class="sr-only">Contact Information</h2>
+            {% if chapter.email %}
               <div class="d-flex align-items-center">
                 <i class="ti ti-mail" aria-hidden="true"></i>
                 <div class="ev-contact-email">
-                  <a
-                    href="mailto:{{ chapter.email }}"
-                    aria-label="Email {{ chapter.email }}"
-                  >
+                  <a href="mailto:{{ chapter.email }}" aria-label="Email {{ chapter.email }}">
                     {{ chapter.email }}
                   </a>
                 </div>
               </div>
-              {% endif %}
-
-              {% if social_links %}
-              <nav class="header-section--socials-event mt-2" aria-label="Social media links">
-                {% for (k,v) in social_links.items() %}
-                <a
-                  href="{{ v }}"
-                  aria-label="{{ k|title }} page for {{ doc.chapter_name }} chapter"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    class="{% if k in ['x', 'matrix-light'] %}bg-white img-rounded{% endif %}"
-                    src="https://svgl.app/library/{{ k }}.svg"
-                    alt=""
-                  />
-                </a>
-                {% endfor %}
-              </nav>
-              {% endif %}
-            </section>
-
-            <!-- Map -->
-            {% if map_lat and map_lng %}
-              <link
-                rel="stylesheet"
-                href="/assets/frappe/js/lib/leaflet/leaflet.css"
-              />
-              <script
-                src="/assets/frappe/js/lib/leaflet/leaflet.js"
-              ></script>
-
-              <div
-                class="v3-clickable ev-map-section"
-                role="button"
-                tabindex="0"
-                aria-label="Open location in map"
-              >
-                <div
-                  id="osm-map-{{ doc.event_location | default('main') }}"
-                  class="ev-map"
-                  style="width: 100%; height: 5.0625rem; border-radius: 1rem; border: 1px solid var(--v3-button-border); cursor: pointer;"
-                ></div>
-              </div>
-
-              <script>
-            (function () {
-                 var lat = {{ map_lat }}
-                 var lng = {{ map_lng }}
-                 var mapLink = '{{ doc.map_link | e }}'
-                 var mapId = 'osm-map-{{ doc.event_location| e | default("main") }}'
-                 var element = document.getElementById(mapId)
-
-                 if (element) {
-                   var map = L.map(element, {
-                     zoomControl: false,
-                     dragging: false,
-                     touchZoom: false,
-                     scrollWheelZoom: false,
-                     keyboard: false,
-                   }).setView([lat, lng], 14)
-
-                   map.attributionControl.setPrefix('')
-                   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                     maxZoom: 19,
-                   }).addTo(map)
-
-                   L.marker([lat, lng])
-                     .addTo(map)
-                     <!-- .bindPopup('{{ doc.event_location | e }}') -->
-                     <!-- .openPopup() -->
-
-                   element.addEventListener('click', function (e) {
-                     window.open(mapLink, '_blank')
-                   })
-
-                   element.addEventListener('keypress', function (e) {
-                     if (e.key === 'Enter' || e.key === ' ') {
-                       window.open(mapLink, '_blank')
-                     }
-                   })
-                 }
-               })()
-              </script>
             {% endif %}
 
-          </div>
+            {% if social_links %}
+              <nav class="header-section--socials-event mt-2" aria-label="Social media links">
+                {% for (k,v) in social_links.items() %}
+                  <a
+                    href="{{ v }}"
+                    aria-label="{{ k|title }} page for {{ doc.chapter_name }} chapter"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      class="{% if k in ['x', 'matrix-light'] %}bg-white img-rounded{% endif %}"
+                      src="https://svgl.app/library/{{ k }}.svg"
+                      alt=""
+                    />
+                  </a>
+                {% endfor %}
+              </nav>
+            {% endif %}
+          </section>
+
+          <!-- Map -->
+          {% if map_lat and map_lng %}
+            <link rel="stylesheet" href="/assets/frappe/js/lib/leaflet/leaflet.css" />
+            <script src="/assets/frappe/js/lib/leaflet/leaflet.js"></script>
+
+            <div
+              class="v3-clickable ev-map-section"
+              role="button"
+              tabindex="0"
+              aria-label="Open location in map"
+            >
+              <div
+                id="osm-map-{{ doc.event_location | default('main') }}"
+                class="ev-map"
+                style="width: 100%; height: 5.0625rem; border-radius: 1rem; border: 1px solid var(--v3-button-border); cursor: pointer;"
+              ></div>
+            </div>
+
+            <script>
+              ;(function () {
+                var lat = Number('{{ map_lat }}')
+                var lng = Number('{{ map_lng }}')
+                var mapLink = '{{ doc.map_link | e }}'
+                var mapId = 'osm-map-{{ doc.event_location| e | default("main") }}'
+                var element = document.getElementById(mapId)
+
+                if (element) {
+                  var map = L.map(element, {
+                    zoomControl: false,
+                    dragging: false,
+                    touchZoom: false,
+                    scrollWheelZoom: false,
+                    keyboard: false,
+                  }).setView([lat, lng], 14)
+
+                  map.attributionControl.setPrefix('')
+                  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                  }).addTo(map)
+
+                  L.marker([lat, lng]).addTo(map)
+                  <!-- .bindPopup('{{ doc.event_location | e }}') -->
+                  <!-- .openPopup() -->
+
+                  element.addEventListener('click', function (e) {
+                    window.open(mapLink, '_blank')
+                  })
+
+                  element.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      window.open(mapLink, '_blank')
+                    }
+                  })
+                }
+              })()
+            </script>
+          {% endif %}
         </div>
       </div>
     </div>
-
-    <script>frappe.ready(function(){ $('[data-toggle="tooltip"]').tooltip() })</script>
   </div>
+
+  <script>
+    frappe.ready(function () {
+      $('[data-toggle="tooltip"]').tooltip()
+    })
+  </script>
 {% endblock %}

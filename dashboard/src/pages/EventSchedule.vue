@@ -354,6 +354,26 @@ function saveScheduleDescription() {
       toast.error('Failed to update schedule page description', { description: error.message }),
     )
 }
+
+const emit = defineEmits(['reloadDoc'])
+const togglePublishSchedule = () => {
+  const next = event.doc.publish_schedule ? 0 : 1
+
+  event.setValue
+    .submit({ publish_schedule: next })
+    .then(() => {
+      if (next) {
+        toast.success('Schedule Published!')
+        emit('reloadDoc')
+      } else {
+        toast.warning('Schedule Unpublished')
+      }
+    })
+    .catch((err) => {
+      toast.error('Failed to Update Schedule Visibility')
+      console.error(err)
+    })
+}
 </script>
 
 <template>
@@ -365,6 +385,16 @@ function saveScheduleDescription() {
     <DocsInfo
       message="Please find platform docs for adding event schedule"
       docs-url="https://docs.fossunited.org/event-schedule"
+    />
+
+    <Button
+      class="w-fit self-end"
+      size="md"
+      :theme="event.doc.publish_schedule ? 'red' : 'green'"
+      :icon-left="event.doc.publish_schedule ? IconCancel : IconUpload"
+      :label="event.doc.publish_schedule ? 'Unpublish Schedule' : 'Publish Schedule'"
+      :disabled="event.setValue.loading"
+      @click="togglePublishSchedule"
     />
 
     <Button

@@ -23,6 +23,7 @@
   "show_speakers",
   "show_photos",
   "show_schedule",
+  "publish_schedule",
   "chapter_information_section",
   "chapter",
   "column_break_tzza",
@@ -318,6 +319,12 @@
    "fieldname": "show_schedule",
    "fieldtype": "Check",
    "label": "Show Schedule"
+  },
+  {
+   "default": "0",
+   "fieldname": "publish_schedule",
+   "fieldtype": "Check",
+   "label": "Publish Schedule for an Event"
   },
   {
    "fieldname": "tickets_tab",
